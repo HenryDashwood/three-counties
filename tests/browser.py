@@ -48,16 +48,25 @@ with sync_playwright() as pw:
     path = page.locator("#countyPath")
     initial = path.get_attribute("d")
     assert initial.count("L") > 500 and path.evaluate("p => p.getTotalLength()") > 1000
-    page.click("#locationBtn")
     page.wait_for_function(
-        "Array.from(document.querySelectorAll('#locator img')).every(img => img.naturalWidth > 0)"
+        "Array.from(document.querySelectorAll('#reliefMaps img')).every(img => img.naturalWidth > 0)"
     )
-    assert page.is_visible("#britainMap") and page.is_visible("#northMap")
-    page.click("#regional")
-    assert page.locator("#dalesMap .passage").get_attribute("d").count("L") > 15000
-    page.click("#localMap")
-    page.wait_for_selector("#plan.on")
+    assert page.locator("#reliefMaps img").count() == 4
+    # Zoom with real wheel input. Wait for the map to reproject before testing its labels.
+    page.mouse.move(610, 405)
+    for _ in range(16):
+        page.mouse.wheel(0, 300)
+    page.get_by_text("London", exact=True).wait_for(state="visible")
+    assert page.is_visible("#caveMarker") and not page.is_visible("dialog[open]")
+    assert page.get_by_text("Inverness", exact=True).is_visible()
+    page.evaluate("for(let i=0;i<19;i++) document.querySelector('#plus').click()")
+    page.wait_for_selector("#caveMarker", state="hidden")
+    page.wait_for_selector("#ob.on")
     page.click("#reset")
+    page.wait_for_function(
+        "d => document.querySelector('#countyPath').getAttribute('d') === d",
+        arg=initial,
+    )
     page.click("#plus")
     page.wait_for_function(
         "d => document.querySelector('#countyPath').getAttribute('d') !== d",
@@ -95,12 +104,11 @@ with sync_playwright() as pw:
     assert page.get_attribute("#trace", "aria-pressed") == "true"
     page.set_viewport_size({"width": 390, "height": 830})
     page.click("#reset")
-    page.click("#locationBtn")
-    page.click("#national")
-    page.click("#regional")
-    assert page.is_visible("#dalesMap")
-    page.keyboard.press("Escape")
-    page.wait_for_selector("#locator", state="hidden")
+    page.evaluate("for(let i=0;i<22;i++) document.querySelector('#minus').click()")
+    page.get_by_text("London", exact=True).wait_for(state="visible")
+    page.click("#caveMarker")
+    page.wait_for_selector("#ob.on")
+    assert not page.is_visible("#caveMarker")
     page.click("#jumpBtn")
     page.keyboard.type("Lanc")
     page.keyboard.press("Enter")

@@ -3,7 +3,8 @@ const embedded = document.getElementById("offline-data");
 const snapshot = embedded ? JSON.parse(embedded.textContent) : null;
 async function load(name) {
   if (snapshot) return snapshot[name];
-  const res = await fetch("data/" + name + ".json");
+  const folder = name === "elevations" ? "images/" : "data/";
+  const res = await fetch(folder + name + ".json");
   if (!res.ok) throw new Error(name + " data returned HTTP " + res.status);
   return res.json();
 }
@@ -17,6 +18,7 @@ export const [
   record,
   sheetsData,
   photos,
+  elevations,
 ] = await Promise.all(
   [
     "terrain",
@@ -28,5 +30,6 @@ export const [
     "records",
     "sheets",
     "photos",
+    "elevations",
   ].map(load),
 );

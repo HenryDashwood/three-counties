@@ -1,5 +1,59 @@
-import { $, THREE, world } from "./scene.js";
-import { heights, geography } from "./data.js";
+import { $, THREE, world, view, draw } from "./scene.js";
+import { heights, geography, elevations } from "./data.js";
+import { blend } from "./camera.js";
+
+// Draw the land from broadest to finest before the opaque survey lines.
+// Custom blending lets nested edges feather without writing into the cave depth buffer.
+const background = {
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.SrcAlphaFactor,
+  blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.OneFactor,
+  depthTest: false,
+  depthWrite: false,
+};
+const landscapes = [
+  ["atlantic", Infinity],
+  ["britain", Infinity],
+  ["north", 235000],
+  ["dales", 40000],
+].map(([name, fadeAt], index) => {
+  const { width, height, west, north, span, metres } = elevations[name];
+  const depth = (span * (height - 1)) / (width - 1);
+  const grid = new THREE.PlaneGeometry(span, depth, width - 1, height - 1);
+  metres.forEach((z, i) => grid.attributes.position.setZ(i, z));
+  const image = $("reliefMaps").children[index];
+  const tex = new THREE.Texture(image);
+  function ready() {
+    tex.needsUpdate = true;
+    draw();
+  }
+  if (image.naturalWidth) ready();
+  else image.addEventListener("load", ready, { once: true });
+  const material = new THREE.ShaderMaterial({
+    ...background,
+    side: THREE.DoubleSide,
+    uniforms: {
+      relief: { value: tex },
+      strength: { value: 0 },
+      edgeWidth: { value: [0.18, 0.055, 0.105, 0.105][index] },
+    },
+    vertexShader: `varying vec2 st;
+      void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 st;uniform sampler2D relief;uniform float strength,edgeWidth;
+      void main(){
+        vec2 edge=min(st,1.-st);
+        float fade=smoothstep(0.,edgeWidth,min(edge.x,edge.y));
+        gl_FragColor=vec4(texture2D(relief,st).rgb,strength*fade);
+      }`,
+  });
+  const layer = new THREE.Mesh(grid, material);
+  layer.position.set(west + span / 2 - 367000, north - depth / 2 - 479000, 0);
+  layer.renderOrder = index - 10;
+  world.add(layer);
+  return { layer, fadeAt };
+});
+
 function ground(x, y) {
   let a = Math.min(255.999, Math.max(0, (x + 3200) / 25)),
     b = Math.min(255.999, Math.max(0, (y + 3200) / 25)),
@@ -22,10 +76,10 @@ let terrain = new THREE.Mesh(
     side: THREE.DoubleSide,
     transparent: true,
     depthWrite: false,
-    uniforms: { opacity1: { value: 0.4 }, strength: { value: 1 } },
+    uniforms: { opacity1: { value: 0.4 }, strength: { value: 1 }, context: { value: 0 } },
     vertexShader: `varying vec3 xyz,n;void main(){xyz=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
-varying vec3 xyz,n;uniform float opacity1,strength;
+varying vec3 xyz,n;uniform float opacity1,strength,context;
 void main(){
  float z=xyz.z,light=dot(normalize(n),normalize(vec3(-.85,.50,.44)));
  vec3 paper=vec3(.965,.976,.980);
@@ -35,12 +89,13 @@ void main(){
  float line=1.-smoothstep(0.,max(.008,fwidth(z/25.)*.97),k);
  col-=vec3(.154,.128,.105)*line;
  float edge=smoothstep(2480.,3200.,max(abs(xyz.x),abs(xyz.y)));
- gl_FragColor=vec4(mix(paper,col,strength*(1.-edge)),opacity1);
+ gl_FragColor=vec4(mix(paper,col,strength*(1.-edge)),opacity1*(1.-edge*context));
 }`,
   }),
 );
 let relief = new THREE.Mesh(mesh, terrain.material.clone());
 relief.material.transparent = false;
+Object.assign(relief.material, background);
 relief.material.uniforms.opacity1.value = 1;
 relief.renderOrder = -5;
 terrain.renderOrder = 3;
@@ -90,19 +145,30 @@ let surface = geography.map((arr, j) => {
 function updateTerrain() {
   let opacity = $("alpha").value / 100;
   $("op").value = Math.round(opacity * 100) + "%";
-  terrain.material.uniforms.opacity1.value = opacity;
-  relief.visible = terrain.visible = opacity > 0;
+  const context = blend(6500, 12200, view.span);
+  const local = 1 - blend(10500, 23000, view.span);
+  landscapes.forEach(({ layer, fadeAt }) => {
+    const fade = Number.isFinite(fadeAt) ? blend(fadeAt, fadeAt * 2, view.span) : 0;
+    const strength = context * Math.min(1, opacity / 0.16) * (1 - fade);
+    layer.visible = strength > 0;
+    layer.material.uniforms.strength.value = strength;
+  });
+  relief.material.uniforms.opacity1.value = local;
+  terrain.material.uniforms.opacity1.value = opacity * local;
+  relief.material.uniforms.context.value = terrain.material.uniforms.context.value = context;
+  relief.visible = terrain.visible = opacity > 0 && local > 0;
   relief.material.uniforms.strength.value = Math.min(1, opacity / 0.16);
   surface.forEach((o, j) => {
     if (o) {
       o.visible = opacity > 0 && $("geo").checked;
-      o.material.opacity = Math.min(1, opacity * 2.3 * (j == 3 ? 0.38 : j == 2 ? 0.72 : 1));
+      o.material.opacity = local * Math.min(1, opacity * 2.3 * (j == 3 ? 0.38 : j == 2 ? 0.72 : 1));
     }
   });
   return opacity;
 }
 function projectBorders(project) {
-  const showBorders = $("borders").checked;
+  const showBorders = $("borders").checked && view.span < 28000;
+  $("counties").style.opacity = 1 - blend(13000, 28000, view.span);
   $("counties").style.display = showBorders ? "block" : "none";
   if (showBorders) {
     let path = "";

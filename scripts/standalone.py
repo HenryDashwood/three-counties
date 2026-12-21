@@ -27,6 +27,7 @@ bundle = subprocess.check_output(
 data = {
     p.stem: json.loads(p.read_text()) for p in sorted((root / "data").glob("*.json"))
 }
+data["elevations"] = json.loads((root/"images/elevations.json").read_text())
 payload = json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")
 html = re.sub(
     r'<link rel="stylesheet" href="(css/[^"]+)"\s*/?>',

@@ -29,6 +29,8 @@ All local distances are metres. Add 367000 to x and 479000 to y for British Nati
 3. `chronology.py` assigns modern passage groups to the milestones in [events](events). `archive.py` refines these estimates against historical sheets and separately groups dated survey legs by year. Event rows hold year, title, description, focus point, reference key and geometry. The 2021 traverse highlight is assembled at runtime from the connected route and sump traces.
 4. `prepare-data.py` writes the JSON layers. The Guide describes the limitations of the reconstructions and the individual sources.
 
-## Location maps
+## Wider terrain
 
-The three shaded relief backdrops in `images/` are committed static assets. To recreate them with the same Python environment, run `python scripts/locator.py`. It downloads [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) into `inputs/terrain-tiles/`, resamples the elevations onto north-up British National Grid rasters and shades the slopes. See the in-app Guide for attribution. The map tiles are live sources and may change over time. The viewer draws the local passage footprint directly from the rebuilt survey layers. The static backdrops are embedded by the offline exporter.
+The four relief textures and their elevation grids in `images/` are committed assets. The same 3D scene blends the high-resolution cave terrain into progressively coarser meshes for the Dales, northern England, Britain and the surrounding coastlines. All distances use metres with no vertical exaggeration. At long distances the camera turns north and the orange marker identifies the model origin.
+
+To recreate these assets run `python scripts/locator.py` with the same Python environment. It downloads [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) into `inputs/terrain-tiles/`, resamples onto the British National Grid and shades the slopes. See the in-app Guide for attribution. The map tiles are live sources and may change over time. The offline exporter embeds both the meshes’ height samples and the textures.

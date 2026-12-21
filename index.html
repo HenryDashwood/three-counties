@@ -59,65 +59,14 @@
       <use href="#countyPath" stroke="#8b3f68" stroke-width="2.3" stroke-opacity="1" />
     </svg>
     <div id="pins"></div>
-    <dialog id="locator" aria-labelledby="locationTitle">
-      <div class="row">
-        <h2 id="locationTitle">Where are the caves?</h2>
-        <button data-dismiss>Close</button>
-      </div>
-      <p>
-        About 50 miles north of Manchester, the caves lie between Kirkby Lonsdale and Ingleton on
-        the western edge of the Yorkshire Dales.
-      </p>
-      <div class="location-maps">
-        <button
-          id="national"
-          class="location-panel"
-          aria-label="See northern England"
-          title="See northern England"
-        >
-          <img src="images/britain.webp" alt="" /><svg
-            viewBox="0 0 364 520"
-            id="britainMap"
-            aria-hidden="true"
-          ></svg>
-        </button>
-        <button
-          id="regional"
-          class="location-panel"
-          aria-label="Zoom in to the Yorkshire Dales"
-          title="Zoom in to the Yorkshire Dales"
-        >
-          <img src="images/north.webp" alt="" /><svg
-            viewBox="0 0 520 520"
-            id="northMap"
-            aria-hidden="true"
-          ></svg>
-        </button>
-        <button
-          id="localMap"
-          class="location-panel"
-          aria-label="Open the cave plan with north at the top"
-          title="Open the cave plan with north at the top"
-        >
-          <img src="images/dales.webp" alt="" /><svg
-            viewBox="0 0 520 520"
-            id="dalesMap"
-            aria-hidden="true"
-          ></svg>
-        </button>
-      </div>
-      <div class="location-switch">
-        <button data-area>Britain</button><button data-area>Northern England</button
-        ><button data-area>Local caves</button>
-      </div>
-      <p class="location-credit">
-        <span id="locationHelp"></span>
-        <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">Terrain Tiles</a> ·
-        <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank"
-          >Credits</a
-        >
-      </p>
-    </dialog>
+    <div id="places" aria-hidden="true"></div>
+    <button id="caveMarker" hidden title="Zoom back to the cave system">Three Counties</button>
+    <div hidden id="reliefMaps">
+      <img src="images/atlantic.webp" alt="" />
+      <img src="images/britain.webp" alt="" />
+      <img src="images/north.webp" alt="" />
+      <img src="images/dales.webp" alt="" />
+    </div>
     <dialog id="sheets">
       <div class="row">
         <h1 style="flex: 3">Survey sheets</h1>
@@ -150,20 +99,6 @@
       <div id="tabs">
         <button id="map">Map</button><button id="history">History</button
         ><button id="pics">Photos</button>
-        <button id="locationBtn" aria-haspopup="dialog">
-          <svg
-            width="15"
-            height="18"
-            viewBox="0 0 18 22"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path d="M9 20Q2 12 2 8a7 7 0 1 1 14 0q0 4-7 12Z" />
-            <circle cx="9" cy="8" r="2.5" /></svg
-          >Location
-        </button>
       </div>
       <div class="tools">
         <button id="plans">Survey sheets</button><button id="about">Guide</button>
@@ -514,17 +449,24 @@
         symbolic width and show survey legs, not passage walls or walkable routes. This is an
         educational model. Do not use it for navigation.
       </p>
+      <h3>From the caves to Britain</h3>
+      <p>
+        Scroll, pinch or use − to pull back through the Yorkshire Dales and northern England to
+        Britain. The camera gradually turns north as you zoom out. Select the orange Three Counties
+        marker to return to the passages. The system is about 50 miles north of Manchester, between
+        Kirkby Lonsdale and Ingleton.
+      </p>
       <h3>Data & credits</h3>
       <p>
-        Location maps use
+        The wider land surface uses
         <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank"
           >Mapzen Terrain Tiles</a
         >. Europe terrain data produced using Copernicus data and information funded by the European
         Union, EU-DEM layers. United Kingdom terrain data © Environment Agency copyright and/or
         database right 2015. All rights reserved. Global ETOPO1 terrain data from the U.S. National
         Oceanic and Atmospheric Administration. GMTED2010 and SRTM data courtesy of the U.S.
-        Geological Survey. Town labels are approximate. The red passage footprint uses the same
-        survey coordinates as the 3D model.
+        Geological Survey. Town labels are approximate. The orange marker locates the centre of the
+        cave survey area.
       </p>
       <p>
         British Caving Association Cave Registry Data Archive, Northern England, revision 3993.

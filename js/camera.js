@@ -39,41 +39,88 @@ function pan(dx, dy) {
   view.focus.z += (dy * Math.cos(view.tilt)) / view.pixelsPerMetre;
   draw();
 }
-function zoom(f, x = (view.width + view.sidebar) / 2, y = view.centreY) {
-  let d = view.span;
-  view.span = Math.max(75, Math.min(25000, view.span * f));
-  pan(
-    (x - (view.width + view.sidebar) / 2) * (view.span / d - 1),
-    (y - view.centreY) * (view.span / d - 1),
-  );
-  draw();
-}
-function updateCamera() {
+// Fit all of Great Britain, including Shetland, between the controls on any screen.
+function viewport() {
   const top = document.querySelector("header").offsetHeight,
     bottom = view.historical
       ? $("story").offsetHeight
       : view.photoIndex >= 0 && view.width <= 780
         ? $("photoCard").offsetHeight
         : 0;
-  const avail = view.height - top - bottom;
-  view.centreY = (view.height + top - bottom) / 2;
-  view.pixelsPerMetre = Math.min(
-    (view.width - view.sidebar) / view.span,
-    avail / (view.span * 0.53),
-  );
-
+  const available = view.height - top - bottom;
+  const width = view.width - view.sidebar;
+  const scale = Math.min(width, available / 0.53);
+  const maximum =
+    scale * Math.max(910000 / Math.max(100, width - 24), 1320000 / Math.max(120, available - 180));
+  return { top, bottom, scale, maximum };
+}
+export function fitBritain() {
+  view.span = viewport().maximum;
+  view.focus.set(0, 0, 280);
+  view.azimuth = 0;
+  view.tilt = Math.PI / 2 - 0.00001;
+  draw();
+}
+export function blend(start, end, value) {
+  const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
+// Remember the cave angle so retracing a zoom also restores the local orientation.
+let localAngle;
+export function resetAngle() {
+  localAngle = null;
+}
+function zoom(f, x = (view.width + view.sidebar) / 2, y = view.centreY) {
+  const { maximum, scale } = viewport();
+  const old = view.span;
+  view.span = Math.max(75, Math.min(maximum, old * f));
+  const ratio = view.span / old;
+  if (ratio === 1) return;
+  // At passage scale zoom to the pointer. At country scale keep the survey in view.
+  const context = blend(7000, 28000, Math.max(old, view.span));
+  const delta = (ratio - 1) * (1 - context);
+  view.pixelsPerMetre = scale / old;
+  pan((x - (view.width + view.sidebar) / 2) * delta, (y - view.centreY) * delta);
+  const centre = 1 - Math.exp(-Math.abs(Math.log(ratio)) * context * 2);
+  view.focus.lerp(new Vector3(0, 0, 280), centre);
+  if (old <= 8000 && view.span > 8000) {
+    localAngle = {
+      azimuth: Math.atan2(Math.sin(view.azimuth), Math.cos(view.azimuth)),
+      tilt: view.tilt,
+    };
+  }
+  if (localAngle && Math.max(old, view.span) > 8000) {
+    const turn = blend(0, 1, Math.log(view.span / 8000) / Math.log(16));
+    view.azimuth = localAngle.azimuth * (1 - turn);
+    view.tilt = localAngle.tilt * (1 - turn) + (Math.PI / 2 - 0.00001) * turn;
+  }
+  if (view.span === maximum) fitBritain();
+  draw();
+}
+function updateCamera() {
+  const { top, bottom, scale, maximum } = viewport();
+  if (view.span === view.lastMaximum) view.span = maximum;
+  view.lastMaximum = maximum;
+  view.span = Math.min(view.span, maximum);
+  const national = blend(0.15, 1, view.span / maximum);
+  view.centreY = (view.height + top - bottom) / 2 + 12 * national;
+  view.pixelsPerMetre = scale / view.span;
+  // Move from the cave origin towards the centre of the national grid as Britain comes into view.
+  const target = view.focus.clone().addScaledVector(new Vector3(-37000, 131000, 0), national);
+  const distance = Math.max(15000, view.span * 2);
+  camera.far = distance * 2 + 20000;
   camera.left = -(view.width + view.sidebar) / 2 / view.pixelsPerMetre;
   camera.right = (view.width - view.sidebar) / 2 / view.pixelsPerMetre;
   camera.top = view.centreY / view.pixelsPerMetre;
   camera.bottom = (view.centreY - view.height) / view.pixelsPerMetre;
-  let target = new Vector3(view.focus.x, view.focus.y, view.focus.z);
+
   camera.position
     .set(
       Math.sin(view.azimuth) * Math.cos(view.tilt),
       -Math.cos(view.azimuth) * Math.cos(view.tilt),
       Math.sin(view.tilt),
     )
-    .multiplyScalar(15000)
+    .multiplyScalar(distance)
     .add(target);
   camera.lookAt(target);
   camera.updateProjectionMatrix();
@@ -86,7 +133,7 @@ function updateCamera() {
   $("side").classList.toggle("on", view.tilt === 0);
   $("plan").classList.toggle("on", view.tilt > 1.57);
   $("north").style.transform = "rotate(" + view.azimuth + "rad)";
-  let m = 100 / view.pixelsPerMetre,
+  let m = (view.width < 600 ? 57 : 100) / view.pixelsPerMetre,
     a = 10 ** Math.floor(Math.log10(m));
   m = a * [1, 2, 5, 10].find((x) => x >= m / a);
   $("scale").style.width = m * view.pixelsPerMetre + "px";

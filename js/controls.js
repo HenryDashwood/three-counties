@@ -1,7 +1,7 @@
 import { $, view, draw, Vector3, canvas } from "./scene.js";
 import { entrances, surveys } from "./data.js";
 import { caves, clearPick, marker, areas, colors } from "./caves.js";
-import { portrait, overview, pan, zoom, project } from "./camera.js";
+import { portrait, overview, pan, zoom, project, resetAngle } from "./camera.js";
 import { events, stage, resetHistory, historyMode } from "./history.js";
 import { closePhoto } from "./photos.js";
 import { ground } from "./terrain.js";
@@ -63,14 +63,20 @@ $("ob").onclick = () => {
     overview();
     return;
   }
+  if (view.span > 15000) overview();
   view.azimuth = -1.28;
   view.tilt = 0.57;
   view.span = Math.min(view.span, [6620, 2350, 1610, 2280, 2100][$("region").selectedIndex]);
   draw();
 };
 $("side").onclick = () => {
+  if (view.span > 15000) overview();
   view.azimuth = -Math.PI / 2;
   view.tilt = 0;
+  if (view.span > 15000) {
+    draw();
+    return;
+  }
   view.span =
     portrait() && view.span >= 3300
       ? 6620
@@ -79,8 +85,13 @@ $("side").onclick = () => {
   draw();
 };
 $("plan").onclick = () => {
+  resetAngle();
   view.azimuth = 0;
   view.tilt = Math.PI / 2 - 0.00001;
+  if (view.span > 15000) {
+    draw();
+    return;
+  }
   view.span =
     portrait() && !$("region").selectedIndex && view.photoIndex < 0
       ? Math.max(
@@ -131,6 +142,7 @@ canvas.onwheel = (e) => {
     e.clientY,
   );
 };
+$("caveMarker").onwheel = canvas.onwheel;
 canvas.oncontextmenu = (e) => e.preventDefault();
 let fingers = new Map(),
   start;
@@ -152,6 +164,7 @@ canvas.onpointermove = (e) => {
     pan(dx / 2, dy / 2);
   } else if (e.buttons == 2 || e.shiftKey || e.buttons == 4) pan(dx, dy);
   else {
+    resetAngle();
     view.azimuth -= dx * 0.006;
     view.tilt = Math.max(-1.57, Math.min(1.57079, view.tilt + dy * 0.006));
     draw();
@@ -167,6 +180,10 @@ canvas.onpointerup = (e) => {
   if (!start) return;
   start = null;
   clearPick();
+  if (view.span > 45000) {
+    draw();
+    return;
+  }
   let best = 19,
     jj;
   surveys.forEach((g, j) => {

@@ -1,5 +1,6 @@
-"""Render north-up context maps in British National Grid coordinates from Mapzen Terrain Tiles."""
+"""Build terrain meshes and relief textures in British National Grid coordinates from Mapzen Terrain Tiles."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
@@ -25,6 +26,9 @@ def tile(key):
         dest.write_bytes(source)
     r, g, b = np.asarray(Image.open(dest), dtype=float)[:, :, :3].transpose(2, 0, 1)
     return r * 256 + g + b / 256 - 32768
+
+
+grids = {}
 
 
 def render(name, zoom, west, north, span, rows, cols):
@@ -55,6 +59,20 @@ def render(name, zoom, west, north, span, rows, cols):
     z = (1 - a) * ((1 - b) * raster[j, i] + b * raster[j + 1, i]) + a * (
         (1 - b) * raster[j, i + 1] + b * raster[j + 1, i + 1]
     )
+    # Retain a coarser elevation grid alongside each full-resolution relief texture.
+    # Low-pass filter before sampling the coarser mesh to avoid aliasing.
+    w, h = cols // 5 + 1, rows // 5 + 1
+    nodes = Image.fromarray(z.astype("float32")).resize(
+        (w, h), Image.Resampling.BILINEAR
+    )
+    grids[name] = dict(
+        west=west,
+        north=north,
+        span=span,
+        width=w,
+        height=h,
+        metres=np.maximum(0, np.rint(np.asarray(nodes))).astype(int).ravel().tolist(),
+    )
     dy, dx = np.gradient(z, step)
     light = np.clip((dx + dy) * (0.85 if zoom > 8 else 1.5), -0.40, 0.28)
     base = np.stack(
@@ -75,6 +93,11 @@ def render(name, zoom, west, north, span, rows, cols):
     )
 
 
+render("atlantic", 6, -1670000, 1735000, 4000000, 900, 1600)
 render("britain", 7, -130000, 1260000, 910000, 1300, 910)
 render("north", 9, 255000, 591000, 224000, 1000, 1000)
 render("dales", 12, 350000, 496000, 34000, 1000, 1000)
+
+(root / "images" / "elevations.json").write_text(
+    json.dumps(grids, separators=(",", ":")) + "\n"
+)

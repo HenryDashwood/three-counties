@@ -1,5 +1,5 @@
 import { $, view, renderer, scene, camera } from "./scene.js";
-import { overview, resize, updateCamera, project } from "./camera.js";
+import { overview, resize, updateCamera, project, fitBritain } from "./camera.js";
 import { updateTerrain, projectBorders } from "./terrain.js";
 import { resizeLines } from "./caves.js";
 import { placeLabels } from "./labels.js";
@@ -8,7 +8,8 @@ import { tick, historyMode, updateRuler } from "./history.js";
 import { reset } from "./controls.js";
 import { initMenus, refreshChoices } from "./menus.js";
 import "./sheets.js";
-import "./locator.js";
+import { placeContext } from "./locator.js";
+
 function render() {
   requestAnimationFrame(render);
   tick(performance.now());
@@ -22,6 +23,7 @@ function render() {
   updateRuler();
   positionPhotos();
   placeLabels(top, bottom, opacity);
+  placeContext(top, bottom);
   renderer.render(scene, camera);
 }
 initMenus();
@@ -38,4 +40,9 @@ window.onresize = () => {
 resize();
 reset();
 historyMode(false);
+function openLink() {
+  if (location.hash === "#location") fitBritain();
+}
+window.addEventListener("hashchange", openLink);
+openLink();
 render();

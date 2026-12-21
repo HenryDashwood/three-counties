@@ -6,7 +6,7 @@ Follow the passages from Top Sink to Large Pot beneath Cumbria, Lancashire and N
 
 [![Oblique view of the cave surveys and county boundaries](images/preview.png)](https://henrydashwood.github.io/three-counties/)
 
-Open [Location](https://henrydashwood.github.io/three-counties/#location) to see Britain, northern England and the local passage network at three scales. Select the local map to open the north-up cave plan.
+Zoom out continuously from the passages through the Yorkshire Dales to [all of Britain](https://henrydashwood.github.io/three-counties/#location). The view turns north as you pull back. Select the orange Three Counties marker to return to the caves.
 
 Drag to rotate, Shift-drag to pan and scroll to zoom. Select a passage to compare its surveyed elevation with the terrain above it. Open **Layers** to change terrain opacity or toggle county boundaries.
 

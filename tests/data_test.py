@@ -43,4 +43,13 @@ for name, count in [("history", 39), ("records", 35)]:
 assert sum(len(row[5]) // 6 for row in layer("records")) == 10926
 assert len(layer("photos")) == len(layer("sheets")) == 42
 assert all(len(row[7]) == 3 for row in layer("photos"))
+grids = json.loads((root / "images" / "elevations.json").read_text())
+assert set(grids) == {"atlantic", "britain", "north", "dales"}
+for name, grid in grids.items():
+    assert len(grid["metres"]) == grid["width"] * grid["height"]
+    assert min(grid["metres"]) >= 0 and 500 < max(grid["metres"]) < 5000
+    assert (root / "images" / (name + ".webp")).is_file()
+    depth = grid["span"] * (grid["height"] - 1) / (grid["width"] - 1)
+    assert grid["west"] < 367000 < grid["west"] + grid["span"]
+    assert grid["north"] - depth < 479000 < grid["north"]
 print("Model checks passed")

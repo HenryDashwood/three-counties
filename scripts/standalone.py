@@ -1,5 +1,6 @@
 """Export the static site to one HTML file. Requires esbuild on PATH."""
 
+import base64
 import json
 import re
 import subprocess
@@ -30,6 +31,15 @@ payload = json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")
 html = re.sub(
     r'<link rel="stylesheet" href="(css/[^"]+)"\s*/?>',
     lambda match: "<style>" + (root / match[1]).read_text() + "</style>",
+    html,
+)
+html = re.sub(
+    r'src="(images/[a-z]+\.webp)"',
+    lambda m: (
+        'src="data:image/webp;base64,'
+        + base64.b64encode((root / m[1]).read_bytes()).decode("ascii")
+        + '"'
+    ),
     html,
 )
 entry = '<script type="module" src="js/main.js"></script>'

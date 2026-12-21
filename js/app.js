@@ -8,6 +8,7 @@ import { tick, historyMode, updateRuler } from "./history.js";
 import { reset } from "./controls.js";
 import { initMenus, refreshChoices } from "./menus.js";
 import "./sheets.js";
+import "./locator.js";
 function render() {
   requestAnimationFrame(render);
   tick(performance.now());

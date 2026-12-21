@@ -1,0 +1,181 @@
+#locationBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#locator {
+  width: min(950px, 96vw, max(690px, calc(158vh - 275px)));
+  max-width: 96vw;
+  padding: 22px 26px;
+}
+#locator h2 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+#locator p {
+  margin: 4px 0 12px;
+}
+#locator .location-maps {
+  display: grid;
+  grid-template-columns: 7fr 10fr;
+  gap: 12px;
+}
+#locator button.location-panel {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+#locator #national {
+  aspect-ratio: 7/10;
+}
+#locator .location-panel:hover {
+  opacity: 1;
+}
+.location-panel img,
+.location-panel svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#locator .location-panel svg {
+  font:
+    600 14px "Avenir Next",
+    Arial,
+    sans-serif;
+  fill: var(--ink);
+}
+.location-panel text {
+  paint-order: stroke;
+  stroke: #f6f9faed;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+#national svg text {
+  font-size: 12px;
+}
+.location-panel .landscape {
+  font:
+    italic 17px Baskerville,
+    serif;
+  fill: #37545b;
+}
+.location-panel .town {
+  stroke: white;
+  stroke-width: 1;
+}
+.location-panel .extent {
+  fill: #ce40140a;
+  stroke: #a53411;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+.location-panel .system {
+  stroke: white;
+  stroke-width: 2;
+  fill: var(--gold);
+}
+.location-panel .passage,
+.location-panel .pointer {
+  fill: none;
+  stroke: #c8340a;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+.location-panel .distance {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+#locator .location-name {
+  font-size: 16px;
+  fill: #a02c08;
+  font-weight: 750;
+}
+.location-switch {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 4px 0 0;
+}
+.location-switch button {
+  border-bottom: 2px solid transparent;
+  color: var(--mute);
+}
+.location-switch [aria-pressed="true"] {
+  border-color: #1747ac;
+  font-weight: 600;
+  color: var(--ink);
+}
+#locator .location-credit {
+  font-size: 12px;
+  color: var(--mute);
+  margin: 12px 0 0;
+}
+#locator[data-level="2"] #regional,
+#locator:not([data-level="2"]) #localMap {
+  display: none;
+}
+@media (min-width: 781px) {
+  .location-switch button:first-child {
+    display: none;
+  }
+  .location-switch {
+    margin-left: calc(41.18% + 8px);
+  }
+}
+@media (max-width: 780px) {
+  #locator {
+    width: min(96vw, 520px);
+    padding: 13px;
+  }
+  #locator h2 {
+    font-size: 20px;
+  }
+  #locator p {
+    font-size: 13px;
+  }
+  #locator .location-maps {
+    display: flex;
+    justify-content: center;
+  }
+  #locator[data-level="0"] #regional,
+  #locator:not([data-level="0"]) #national {
+    display: none;
+  }
+  #locator #national {
+    max-width: min(100%, min(43vh, max(210px, calc(64vh - 177px))));
+  }
+  .location-switch {
+    font-size: 13px;
+    gap: 16px;
+    justify-content: center;
+  }
+  #locationBtn svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #tabs {
+    gap: 19px;
+  }
+}
+
+#locator #national .location-name {
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  #locator .location-panel svg {
+    font-size: 16px;
+  }
+  #national svg text {
+    font-size: 14px;
+  }
+  #locator .location-credit {
+    line-height: 1.35;
+  }
+}

@@ -48,6 +48,16 @@ with sync_playwright() as pw:
     path = page.locator("#countyPath")
     initial = path.get_attribute("d")
     assert initial.count("L") > 500 and path.evaluate("p => p.getTotalLength()") > 1000
+    page.click("#locationBtn")
+    page.wait_for_function(
+        "Array.from(document.querySelectorAll('#locator img')).every(img => img.naturalWidth > 0)"
+    )
+    assert page.is_visible("#britainMap") and page.is_visible("#northMap")
+    page.click("#regional")
+    assert page.locator("#dalesMap .passage").get_attribute("d").count("L") > 15000
+    page.click("#localMap")
+    page.wait_for_selector("#plan.on")
+    page.click("#reset")
     page.click("#plus")
     page.wait_for_function(
         "d => document.querySelector('#countyPath').getAttribute('d') !== d",
@@ -85,6 +95,12 @@ with sync_playwright() as pw:
     assert page.get_attribute("#trace", "aria-pressed") == "true"
     page.set_viewport_size({"width": 390, "height": 830})
     page.click("#reset")
+    page.click("#locationBtn")
+    page.click("#national")
+    page.click("#regional")
+    assert page.is_visible("#dalesMap")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#locator", state="hidden")
     page.click("#jumpBtn")
     page.keyboard.type("Lanc")
     page.keyboard.press("Enter")

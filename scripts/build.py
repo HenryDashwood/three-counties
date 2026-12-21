@@ -3,10 +3,10 @@ import json
 from dated import ent, legs, stations
 import numpy as np
 from PIL import Image
-from geo import tr, ways
+from geo import grid_to_wgs84, ways
 
 X, Y = np.meshgrid(np.arange(-3200, 3201, 25), np.arange(-3200, 3201, 25))
-lon, lat = tr(27700, 4326)(367000 + X, 479000 + Y)
+lon, lat = grid_to_wgs84.transform(367000 + X, 479000 + Y)
 dem = np.array(Image.open("dem.tif"))
 u = (lon + 3) * 2400
 v = (55 - lat) * 3600

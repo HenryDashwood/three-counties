@@ -1,0 +1,165 @@
+nav {
+  position: absolute;
+  right: var(--space);
+  bottom: calc(var(--bottom) + 24px);
+  flex-direction: column;
+  background: none;
+}
+nav button {
+  width: 42px;
+  height: 42px;
+  font-size: 23px;
+}
+nav button + button {
+  border-top: 1px solid var(--rule);
+}
+#north {
+  position: absolute;
+  right: calc(var(--space) + 11px);
+  top: calc(var(--top) + 98px);
+  width: 20px;
+  text-align: center;
+  font: 13px Georgia;
+  transform-origin: 50% 68%;
+  pointer-events: none;
+}
+#north svg {
+  display: block;
+  margin-top: 4px;
+}
+#views {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 22px;
+  padding: 4px 17px;
+}
+#views button {
+  color: var(--mute);
+  font-size: 13px;
+}
+#views button.on {
+  color: #1747ac;
+  font-weight: 650;
+}
+#scale {
+  position: absolute;
+  bottom: calc(var(--bottom) + 30px);
+  left: var(--space);
+  border: solid currentColor;
+  border-width: 0 1px 2px;
+  text-align: center;
+  font-size: 12px;
+  pointer-events: none;
+}
+.photos #scale {
+  left: calc(var(--side) + var(--space));
+}
+.photos #views {
+  left: calc(50% + var(--side) / 2);
+}
+#info {
+  position: absolute;
+  right: calc(var(--space) + 60px);
+  bottom: calc(var(--bottom) + 75px);
+  background: #f6f9faee;
+  padding: 12px 17px;
+  max-width: min(320px, 68vw);
+  font-size: 13px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+#info:empty {
+  display: none;
+}
+#labels span {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-shadow:
+    0 0 2px white,
+    0 0 4px white,
+    0 0 6px white;
+  transform: translate(-50%, -100%);
+  padding: 3px 6px 10px;
+}
+#labels .pin {
+  padding: 0 0 4px;
+  font-weight: 650;
+  line-height: 18px;
+}
+#labels .below {
+  transform: translate(-50%, 0);
+  padding: 4px 0 0;
+}
+.pin:before,
+.pin:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: var(--leader);
+  width: 1px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+.pin:after {
+  top: calc(100% + var(--leader) - 4px);
+  width: 6px;
+  height: 6px;
+  border: 1px solid white;
+  border-radius: 50%;
+}
+.below:before {
+  top: auto;
+  bottom: 100%;
+}
+.below:after {
+  top: auto;
+  bottom: calc(100% + var(--leader) - 4px);
+}
+.land,
+.water {
+  font:
+    italic 18px Baskerville,
+    serif !important;
+  color: #4c6367;
+}
+.water {
+  color: #12658a;
+}
+#labels .east,
+#labels .west {
+  transform: translateY(-50%);
+  padding: 0 4px;
+}
+#labels .west {
+  transform: translate(-100%, -50%);
+}
+.pin:is(.east, .west):before {
+  width: 24px;
+  height: 1px;
+  top: 50%;
+  left: -12px;
+}
+.pin:is(.east, .west):after {
+  top: calc(50% - 4px);
+  left: -24px;
+}
+.pin.west:before {
+  left: calc(100% + 12px);
+}
+.pin.west:after {
+  left: calc(100% + 24px);
+}
+#counties {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.boundaryKey {
+  width: 29px;
+  border-top: 2.5px dashed #8b3f68;
+}

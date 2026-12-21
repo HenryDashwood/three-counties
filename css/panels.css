@@ -1,0 +1,254 @@
+#story {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--bottom);
+  padding: 18px var(--space);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 1fr 58px;
+  column-gap: 32px;
+  align-items: center;
+}
+#year {
+  font-size: 64px;
+  letter-spacing: -3px;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  color: #1747ac;
+}
+#headline {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+#body {
+  font-size: 14px;
+  max-width: 760px;
+  color: #314d64;
+  margin-top: 4px;
+}
+#ref,
+#match {
+  font-size: 12px;
+  margin-right: 8px;
+  min-height: 0;
+}
+#key {
+  font-size: 12px;
+  color: var(--mute);
+  max-width: 230px;
+}
+#track {
+  font-weight: 600;
+}
+.chooser {
+  flex-direction: column;
+  align-items: flex-start;
+  border-left: 1px solid var(--rule);
+  padding-left: 24px;
+}
+.playback {
+  grid-column: 1/-1;
+  gap: 14px;
+  border-top: 1px solid var(--rule);
+  padding-top: 15px;
+}
+#play {
+  width: 44px;
+  height: 44px;
+  background: #1747ac;
+  color: white;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+#prev,
+#next {
+  width: 28px;
+  flex-shrink: 0;
+}
+#speed {
+  font-variant-numeric: tabular-nums;
+  width: 54px;
+}
+.ruler {
+  flex: 1;
+  min-width: 0;
+  gap: 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#scrub {
+  width: 100%;
+  margin: 0;
+  height: 30px;
+  appearance: none;
+  background:
+    linear-gradient(#95abba, #95abba) center/100% 1px no-repeat,
+    repeating-linear-gradient(to right, #95abba 0 1px, transparent 1px var(--tick)) center/100% 10px
+      no-repeat;
+}
+#scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 26px;
+  background: #1747ac;
+  border-radius: 0;
+}
+#chapter {
+  max-width: 155px;
+}
+#photoCard {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  bottom: 0;
+  width: var(--side);
+  padding: 20px var(--space);
+  overflow: auto;
+  z-index: 3;
+}
+#photolist {
+  width: 100%;
+  margin-bottom: 14px;
+}
+#photoLink {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  line-height: 0;
+}
+#photoImg {
+  width: 100%;
+  max-height: 41vh;
+  object-fit: contain;
+}
+#photoImgerr {
+  line-height: 1.5;
+}
+#photoNav {
+  justify-content: space-between;
+  margin: 6px 0 15px;
+  font-size: 13px;
+}
+#photoNav button,
+#lprev,
+#lnext,
+#prevsheet,
+#nextsheet {
+  width: 35px;
+  font: 24px Georgia;
+}
+#photoTitle {
+  font-size: 23px;
+  line-height: 1.25;
+  display: block;
+}
+#photoNote,
+#station {
+  color: var(--mute);
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+#photoSrc,
+#another,
+#photoCard details {
+  font-size: 13px;
+}
+#another:not([hidden]) {
+  display: block;
+}
+#photoCard details {
+  margin: 14px 0 0;
+  border-block: 1px solid var(--rule);
+}
+#photoCard summary {
+  min-height: 42px;
+  justify-content: space-between;
+}
+#photoCard summary:after {
+  content: "+";
+}
+#photoCard details[open] summary:after {
+  content: "−";
+}
+.foot {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.picpin {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  color: #10202b;
+  border: 2px solid #122632;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  min-height: 0;
+  font-size: 12px;
+  font-weight: bold;
+}
+.picpin.chosen,
+.picpin:hover {
+  background: var(--gold);
+  opacity: 1;
+}
+.picpin.chosen {
+  outline: 2px solid var(--gold);
+}
+dialog {
+  max-width: min(600px, 95vw);
+  max-height: 92vh;
+  padding: 26px;
+  border: 0;
+}
+dialog::backdrop {
+  background: #071315bf;
+}
+dialog h3 {
+  margin-top: 22px;
+}
+dialog p {
+  margin: 12px 0;
+  line-height: 1.6;
+}
+.row {
+  gap: 9px;
+  justify-content: space-between;
+}
+#sheets {
+  width: min(1100px, 95vw);
+  max-width: none;
+}
+#scan {
+  width: 100%;
+  height: 61vh;
+  object-fit: contain;
+  background: white;
+  margin-top: 10px;
+}
+#sheetlist {
+  flex: 1;
+}
+#zoomPhoto {
+  max-width: 96vw;
+  max-height: 97vh;
+  padding: 12px;
+}
+#largeImg {
+  display: block;
+  margin: auto;
+  max-height: 77vh;
+  max-width: 90vw;
+}
+#imgCaption {
+  font-size: 13px;
+  flex: 1;
+  text-align: center;
+}

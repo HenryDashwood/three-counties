@@ -51,6 +51,8 @@ Open `dist/Three Counties.html` directly in a WebGL-capable browser. The model, 
 
 ## Tests
 
+[Rebuild and test](https://github.com/HenryDashwood/three-counties/actions/workflows/rebuild.yml) runs on every push and can also be started manually. It downloads fresh inputs, rebuilds the seven generated layers in an empty data directory alongside the two curated catalogues, and compares the results byte for byte with the committed files. Chrome tests exercise both the website and the standalone export. The workflow runs independently of GitHub Pages deployment.
+
 Run `python3 tests/data_test.py` for the model checks and `python3 tests/inputs_test.py` for the offline download tests. For the browser tests install Chrome and `python3 -m pip install playwright`, then run `python3 tests/browser.py`. It starts a temporary local server. Pass a Pages URL ending in a slash or a complete offline file URI to test that version. The tests skip remote imagery.
 
 ## Sources and limitations

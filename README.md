@@ -23,6 +23,22 @@ Serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1` an
 - `data/` contains nine independently fetched JSON files. See [source notes and rebuild instructions](scripts/README.md).
 - `vendor/` contains Three.js 0.160.0 and its MIT licence.
 
+## Rebuild the model from a fresh clone
+
+With Python 3.14, run these commands from the repository root. On Windows use `.venv\Scripts\Activate.ps1` for activation.
+
+```sh
+python3.14 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r scripts/requirements.txt
+python scripts/download-inputs.py
+python scripts/prepare-data.py inputs
+python tests/data_test.py
+git diff --exit-code -- data/
+```
+
+The downloader fetches about 31 MB of surveys and terrain, extracts the pinned OpenStreetMap snapshot and verifies all four inputs. The rebuild regenerates seven layers. The two curated photo and survey-sheet catalogues are already in the clone. See the [input documentation](scripts/README.md) for sources and troubleshooting.
+
 ## Offline export
 
 Install the optional bundler with `npm install --no-save --no-package-lock esbuild@0.25.12`. From the repository root run
@@ -35,7 +51,7 @@ Open `dist/Three Counties.html` directly in a WebGL-capable browser. The model, 
 
 ## Tests
 
-Run `python3 tests/data_test.py` for the model checks. For the browser tests install Chrome and `python3 -m pip install playwright`, then run `python3 tests/browser.py`. It starts a temporary local server. Pass a Pages URL ending in a slash or a complete offline file URI to test that version. The tests skip remote imagery.
+Run `python3 tests/data_test.py` for the model checks and `python3 tests/inputs_test.py` for the offline download tests. For the browser tests install Chrome and `python3 -m pip install playwright`, then run `python3 tests/browser.py`. It starts a temporary local server. Pass a Pages URL ending in a slash or a complete offline file URI to test that version. The tests skip remote imagery.
 
 ## Sources and limitations
 

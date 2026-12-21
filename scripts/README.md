@@ -4,6 +4,7 @@ The published JSON is sufficient to run the explorer. To regenerate the seven de
 
 ```sh
 python3 -m pip install -r scripts/requirements.txt
+python3 scripts/download-inputs.py
 python3 scripts/prepare-data.py inputs --output dist/rebuilt
 ```
 
@@ -11,11 +12,13 @@ Omit `--output` to update `data/`. The scripts use a temporary directory for int
 
 ## Inputs
 
-The external originals are not bundled. [Input checksums](inputs.sha256) identify the snapshots tested here. Later archive revisions, map edits or local projection grids can change the result.
+The [downloader](download-inputs.py) uses the Python standard library and defaults to the ignored `inputs/` directory. Pass a directory as its only argument to use another location. It checks SHA-256 against [the manifest](inputs.sha256) before installing each file. Run it again after an interrupted download. Verified files are reused, and mismatched local files are left alone. Move them aside or choose a fresh directory before retrying. If a remote checksum changes, investigate the upstream version before updating the manifest.
 
-- `easegill.3d` and `marblestepsandleckfell.3d` are the Survex v8 compilations from the [BCA Ease Gill](https://cave-registry.org.uk/svn/NorthernEngland/NC3-ThreeCounties/EaseGill/survexdata/) and [Marble Steps and Leck Fell](https://cave-registry.org.uk/svn/NorthernEngland/NC3-ThreeCounties/MarbleStepsAndLeckFell/survexdata/) archives, revision 3993. The parser is specific to these compilations.
-- `map.osm` is an [OpenStreetMap XML extract](https://api.openstreetmap.org/api/0.6/map?bbox=-2.557,54.173,-2.453,54.238), © OpenStreetMap contributors, ODbL. The link returns current data.
-- `dem.tif` is the [Copernicus GLO-30 N54 W003 tile](https://registry.opendata.aws/copernicus-dem/). See the Guide for the full elevation and survey attribution.
+The inputs and dependency versions are pinned. Different local PROJ grids can still change coordinates. Compare rebuilt layers with the checked-in JSON before publishing.
+
+- `easegill.3d` and `marblestepsandleckfell.3d` are the Survex v8 compilations from the [BCA Ease Gill](https://cave-registry.org.uk/svn/NorthernEngland/!svn/bc/3993/NC3-ThreeCounties/EaseGill/survexdata/easegill.3d) and [Marble Steps and Leck Fell](https://cave-registry.org.uk/svn/NorthernEngland/!svn/bc/3993/NC3-ThreeCounties/MarbleStepsAndLeckFell/survexdata/marblestepsandleckfell.3d) archives, revision 3993. The parser is specific to these compilations.
+- `map.osm` is unpacked from [map.osm.gz](map.osm.gz), a filtered snapshot of the [OpenStreetMap XML extract](https://api.openstreetmap.org/api/0.6/map?bbox=-2.557,54.173,-2.453,54.238), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The API link returns current data. The snapshot retains the nodes and way tags needed for mapping, excluding contributor metadata. The original full extract is also accepted if already present. To reproduce the filtered snapshot from the original XML, run `python3 scripts/snapshot-map.py original.osm filtered.osm.gz`. The manifest checks the uncompressed XML.
+- `dem.tif` is the [Copernicus GLO-30 N54 W003 tile](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N54_00_W003_00_DEM/Copernicus_DSM_COG_10_N54_00_W003_00_DEM.tif). See the Guide for the full elevation and survey attribution.
 
 ## Coordinates and processing
 
